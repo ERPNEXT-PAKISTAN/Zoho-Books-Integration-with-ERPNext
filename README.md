@@ -69,7 +69,7 @@ If the app is already installed on the site, skip `install-app`. Repeat the site
 
 ### Update an existing installation
 
-Back up the ERPNext site first. If the app is already a Git checkout on `zoho-app`, the commands pull the latest app commit. If it was copied or linked from the main integration branch, the commands save it as a backup and replace it with the standalone app checkout.
+Back up the ERPNext site first. Keep app backups outside Bench's `apps/` directory: Frappe discovers folders there as apps, so a folder such as `zoho_invoice_sync.backup...` can break app discovery and unrelated installs. If the app is already a Git checkout on `zoho-app`, the commands pull the latest app commit. If it was copied or linked from the main integration branch, the commands move it under `app-backups/` and replace it with the standalone app checkout.
 
 ```bash
 set -e
@@ -77,7 +77,8 @@ if git -C /home/frappe/frappe-bench/apps/zoho_invoice_sync rev-parse --abbrev-re
     git -C /home/frappe/frappe-bench/apps/zoho_invoice_sync pull --ff-only origin zoho-app
 else
     if [ -e /home/frappe/frappe-bench/apps/zoho_invoice_sync ] || [ -L /home/frappe/frappe-bench/apps/zoho_invoice_sync ]; then
-        mv /home/frappe/frappe-bench/apps/zoho_invoice_sync "/home/frappe/frappe-bench/apps/zoho_invoice_sync.backup.$(date +%Y%m%d-%H%M%S)"
+        mkdir -p /home/frappe/frappe-bench/app-backups
+        mv /home/frappe/frappe-bench/apps/zoho_invoice_sync "/home/frappe/frappe-bench/app-backups/zoho_invoice_sync.$(date +%Y%m%d-%H%M%S)"
     fi
     git clone --depth 1 --branch zoho-app https://github.com/ERPNEXT-PAKISTAN/Zoho-Books-Integration-with-ERPNext.git /home/frappe/frappe-bench/apps/zoho_invoice_sync
 fi
@@ -89,6 +90,13 @@ bench build --app zoho_invoice_sync
 bench --site site1.local clear-cache
 bench restart
 bench version
+```
+
+If an earlier update left backup folders inside `apps/`, move them out before running Bench commands. This preserves the backup while preventing Frappe from treating it as an installed app:
+
+```bash
+mkdir -p /home/frappe/frappe-bench/app-backups
+find /home/frappe/frappe-bench/apps -mindepth 1 -maxdepth 1 -type d -name 'zoho_invoice_sync.backup.*' -exec mv -t /home/frappe/frappe-bench/app-backups -- {} +
 ```
 
 If migration or the app update fails, restore the backed-up app folder and site backup, then restart the bench processes.
