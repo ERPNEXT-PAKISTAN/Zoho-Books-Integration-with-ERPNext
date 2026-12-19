@@ -35,11 +35,10 @@ The import is started by a user for a selected date range. It does not run as a 
 
 ## Install on an existing ERPNext server
 
-Run these commands as the operating-system user that owns the Bench. Set `BENCH` to the path of your existing bench and `SITE` to the site name. The source checkout can live anywhere you choose.
+Run these commands as the operating-system user that owns the Bench. Set `BENCH` to the path of your existing bench. The commands below use the site name `site1.local`; change it if your site uses a different name. The source checkout can live anywhere you choose.
 
 ```bash
 BENCH=/path/to/frappe-bench
-SITE=your-site.example
 SOURCE_DIR=/path/to/Zoho-Books-Integration-with-ERPNext
 
 git clone --depth 1 https://github.com/ERPNEXT-PAKISTAN/Zoho-Books-Integration-with-ERPNext.git "$SOURCE_DIR"
@@ -47,10 +46,10 @@ cp -a "$SOURCE_DIR/vendor/zoho_invoice_sync" "$BENCH/apps/zoho_invoice_sync"
 
 cd "$BENCH"
 ./env/bin/pip install -e apps/zoho_invoice_sync
-bench --site "$SITE" install-app zoho_invoice_sync
-bench --site "$SITE" migrate
+bench --site site1.local install-app zoho_invoice_sync
+bench --site site1.local migrate
 bench build --app zoho_invoice_sync
-bench --site "$SITE" clear-cache
+bench --site site1.local clear-cache
 bench restart
 ```
 
@@ -60,11 +59,10 @@ For a Docker deployment, keep the app source in the persistent bench/apps mount 
 
 ## Update an existing installation
 
-Keep the repository checkout used for installation. Back up the ERPNext site and app folder first, then update the source and app files. This sync replaces the app's files, so keep custom changes in a separate app.
+Keep the repository checkout used for installation. Back up the ERPNext site and app folder first, then update the source and app files. The commands below use the site name `site1.local`; change it if your site uses a different name. This sync replaces the app's files, so keep custom changes in a separate app.
 
 ```bash
 BENCH=/path/to/frappe-bench
-SITE=your-site.example
 SOURCE_DIR=/path/to/Zoho-Books-Integration-with-ERPNext
 
 git -C "$SOURCE_DIR" pull --ff-only origin main
@@ -73,9 +71,9 @@ rsync -a --delete "$SOURCE_DIR/vendor/zoho_invoice_sync/" "$BENCH/apps/zoho_invo
 
 cd "$BENCH"
 ./env/bin/pip install -e apps/zoho_invoice_sync
-bench --site "$SITE" migrate
+bench --site site1.local migrate
 bench build --app zoho_invoice_sync
-bench --site "$SITE" clear-cache
+bench --site site1.local clear-cache
 bench restart
 ```
 
