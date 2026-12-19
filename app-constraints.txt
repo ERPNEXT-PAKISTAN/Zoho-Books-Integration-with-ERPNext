@@ -1,2 +1,2 @@
 # Keep the shared Frappe 17 environment on its compatible OpenAI SDK major.
-openai<3
+openai<4
