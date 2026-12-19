@@ -1,0 +1,200 @@
+{
+ "doctype": "DocType",
+ "name": "Zoho Invoice Import Settings",
+ "module": "Zoho Books",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "section_company",
+  "company",
+  "customer_group",
+  "territory",
+  "item_group",
+  "default_uom",
+  "column_break_company",
+  "income_account",
+  "cost_center",
+  "section_vat",
+  "vat_account",
+  "vat_rate",
+  "vat_inclusive",
+  "section_scope",
+  "from_date",
+  "to_date",
+  "statuses",
+  "page_size",
+  "create_customers",
+  "create_items",
+  "submit_invoices",
+  "column_break_scope",
+  "max_import_per_run",
+  "require_review_for_possible_match"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_company",
+   "fieldtype": "Section Break",
+   "label": "ERPNext Defaults"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "options": "Customer Group",
+   "label": "Default Customer Group",
+   "reqd": 1
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "options": "Territory",
+   "label": "Default Territory",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "options": "Item Group",
+   "label": "Default Item Group",
+   "reqd": 1
+  },
+  {
+   "fieldname": "default_uom",
+   "fieldtype": "Link",
+   "options": "UOM",
+   "label": "Default UOM",
+   "default": "Nos",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_company",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "income_account",
+   "fieldtype": "Link",
+   "options": "Account",
+   "label": "Default Income Account",
+   "description": "Optional. Leave blank to use ERPNext item/company defaults."
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "options": "Cost Center",
+   "label": "Default Cost Center",
+   "description": "Optional. Leave blank to use ERPNext company defaults."
+  },
+  {
+   "fieldname": "section_vat",
+   "fieldtype": "Section Break",
+   "label": "VAT Handling"
+  },
+  {
+   "fieldname": "vat_account",
+   "fieldtype": "Link",
+   "options": "Account",
+   "label": "VAT Account",
+   "description": "Required when Zoho invoices contain VAT."
+  },
+  {
+   "fieldname": "vat_rate",
+   "fieldtype": "Percent",
+   "label": "VAT Rate (%)",
+   "default": "15"
+  },
+  {
+   "fieldname": "vat_inclusive",
+   "fieldtype": "Check",
+   "label": "Zoho rates include VAT",
+   "default": "1"
+  },
+  {
+   "fieldname": "section_scope",
+   "fieldtype": "Section Break",
+   "label": "Import Scope and Safety"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "Default From Date",
+   "description": "Preview starts here unless overridden."
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "Default To Date"
+  },
+  {
+   "fieldname": "statuses",
+   "fieldtype": "Data",
+   "label": "Zoho statuses to include (comma separated)",
+   "default": "sent,overdue"
+  },
+  {
+   "fieldname": "page_size",
+   "fieldtype": "Int",
+   "label": "Zoho page size",
+   "default": "100"
+  },
+  {
+   "fieldname": "create_customers",
+   "fieldtype": "Check",
+   "label": "Create missing customers",
+   "default": "0"
+  },
+  {
+   "fieldname": "create_items",
+   "fieldtype": "Check",
+   "label": "Create missing non-stock items",
+   "default": "0"
+  },
+  {
+   "fieldname": "submit_invoices",
+   "fieldtype": "Check",
+   "label": "Submit imported invoices",
+   "default": "0",
+   "description": "Drafts are safer. Enable only after validating draft totals and accounting."
+  },
+  {
+   "fieldname": "column_break_scope",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "max_import_per_run",
+   "fieldtype": "Int",
+   "label": "Maximum invoices per import run",
+   "default": "100"
+  },
+  {
+   "fieldname": "require_review_for_possible_match",
+   "fieldtype": "Check",
+   "label": "Block possible manual matches until explicitly confirmed",
+   "default": "1"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 0
+}
