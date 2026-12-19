@@ -46,7 +46,16 @@ cp -a /home/frappe/Zoho-Books-Integration-with-ERPNext/vendor/zoho_invoice_sync 
 
 cd /home/frappe/frappe-bench
 ./env/bin/pip install -e apps/zoho_invoice_sync
-grep -qxF zoho_invoice_sync sites/apps.txt || printf '%s\n' zoho_invoice_sync >> sites/apps.txt
+python3 - <<'PY'
+from pathlib import Path
+
+apps_file = Path("sites/apps.txt")
+apps_text = apps_file.read_text()
+apps_text = apps_text.replace("erpnextzoho_invoice_sync", "erpnext\nzoho_invoice_sync")
+if "zoho_invoice_sync" not in apps_text.splitlines():
+    apps_text = apps_text.rstrip() + "\nzoho_invoice_sync"
+apps_file.write_text(apps_text.rstrip() + "\n")
+PY
 bench --site site1.local install-app zoho_invoice_sync
 bench --site site1.local migrate
 bench build --app zoho_invoice_sync
