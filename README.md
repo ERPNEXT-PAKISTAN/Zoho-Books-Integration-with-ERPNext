@@ -39,10 +39,12 @@ The import is started by a user for a selected date range. It does not run as a 
 
 Run these commands as the Ubuntu user that owns the Bench. They use the Bench path `/home/frappe/frappe-bench` and site name `site1.local`.
 
+The app is linked into `apps/` from the GitHub checkout instead of copied. This lets Bench read the app's Git branch and commit for version reporting, and updates from GitHub update the installed app directly.
+
 ```bash
 set -e
 git clone --depth 1 https://github.com/ERPNEXT-PAKISTAN/Zoho-Books-Integration-with-ERPNext.git /home/frappe/Zoho-Books-Integration-with-ERPNext
-cp -a /home/frappe/Zoho-Books-Integration-with-ERPNext/vendor/zoho_invoice_sync /home/frappe/frappe-bench/apps/zoho_invoice_sync
+ln -s /home/frappe/Zoho-Books-Integration-with-ERPNext/vendor/zoho_invoice_sync /home/frappe/frappe-bench/apps/zoho_invoice_sync
 
 cd /home/frappe/frappe-bench
 ./env/bin/pip install -e apps/zoho_invoice_sync
@@ -61,19 +63,22 @@ bench --site site1.local migrate
 bench build --app zoho_invoice_sync
 bench --site site1.local clear-cache
 bench restart
+bench version
 ```
 
 If the app is already installed on the site, skip `install-app`. Repeat the site-specific commands for each site that should use the app. `bench restart` applies to a production bench managed by Bench/Supervisor; restart the relevant web, worker, and scheduler processes using your server's process manager.
 
 ### Update an existing installation
 
-Back up the ERPNext site and app folder first. This sync replaces the app's files, so keep custom changes in a separate app.
+Back up the ERPNext site first. If the app was installed by copying its files, the commands below back up that folder and replace it with a link to the GitHub checkout. After that, future updates use `git pull` and Bench can report the branch and commit.
 
 ```bash
 set -e
 git -C /home/frappe/Zoho-Books-Integration-with-ERPNext pull --ff-only origin main
-cp -a /home/frappe/frappe-bench/apps/zoho_invoice_sync "/home/frappe/frappe-bench/apps/zoho_invoice_sync.backup.$(date +%Y%m%d-%H%M%S)"
-rsync -a --delete /home/frappe/Zoho-Books-Integration-with-ERPNext/vendor/zoho_invoice_sync/ /home/frappe/frappe-bench/apps/zoho_invoice_sync/
+if [ -e /home/frappe/frappe-bench/apps/zoho_invoice_sync ] && [ ! -L /home/frappe/frappe-bench/apps/zoho_invoice_sync ]; then
+    mv /home/frappe/frappe-bench/apps/zoho_invoice_sync "/home/frappe/frappe-bench/apps/zoho_invoice_sync.backup.$(date +%Y%m%d-%H%M%S)"
+fi
+ln -sfn /home/frappe/Zoho-Books-Integration-with-ERPNext/vendor/zoho_invoice_sync /home/frappe/frappe-bench/apps/zoho_invoice_sync
 
 cd /home/frappe/frappe-bench
 ./env/bin/pip install -e apps/zoho_invoice_sync
@@ -81,6 +86,7 @@ bench --site site1.local migrate
 bench build --app zoho_invoice_sync
 bench --site site1.local clear-cache
 bench restart
+bench version
 ```
 
 If migration or the app update fails, restore the backed-up app folder and site backup, then restart the bench processes.
