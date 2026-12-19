@@ -40,11 +40,13 @@ The import is started by a user for a selected date range. It does not run as a 
 Run these commands as the Ubuntu user that owns the Bench. They use the Bench path `/home/frappe/frappe-bench` and site name `site1.local`.
 
 ```bash
+set -e
 git clone --depth 1 https://github.com/ERPNEXT-PAKISTAN/Zoho-Books-Integration-with-ERPNext.git /home/frappe/Zoho-Books-Integration-with-ERPNext
 cp -a /home/frappe/Zoho-Books-Integration-with-ERPNext/vendor/zoho_invoice_sync /home/frappe/frappe-bench/apps/zoho_invoice_sync
 
 cd /home/frappe/frappe-bench
 ./env/bin/pip install -e apps/zoho_invoice_sync
+grep -qxF zoho_invoice_sync sites/apps.txt || printf '%s\n' zoho_invoice_sync >> sites/apps.txt
 bench --site site1.local install-app zoho_invoice_sync
 bench --site site1.local migrate
 bench build --app zoho_invoice_sync
@@ -59,6 +61,7 @@ If the app is already installed on the site, skip `install-app`. Repeat the site
 Back up the ERPNext site and app folder first. This sync replaces the app's files, so keep custom changes in a separate app.
 
 ```bash
+set -e
 git -C /home/frappe/Zoho-Books-Integration-with-ERPNext pull --ff-only origin main
 cp -a /home/frappe/frappe-bench/apps/zoho_invoice_sync "/home/frappe/frappe-bench/apps/zoho_invoice_sync.backup.$(date +%Y%m%d-%H%M%S)"
 rsync -a --delete /home/frappe/Zoho-Books-Integration-with-ERPNext/vendor/zoho_invoice_sync/ /home/frappe/frappe-bench/apps/zoho_invoice_sync/
