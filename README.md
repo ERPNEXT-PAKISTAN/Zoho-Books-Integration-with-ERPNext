@@ -92,11 +92,21 @@ bench restart
 bench version
 ```
 
-If an earlier update left backup folders inside `apps/`, move them out before running Bench commands. This preserves the backup while preventing Frappe from treating it as an installed app:
+If an earlier update left backup folders inside `apps/`, move them out before running Bench commands. Remove any matching backup entries from `sites/apps.txt` too; Frappe can still try to import an app after its folder has been moved if its name remains registered there. These commands preserve the backup and remove only stale Zoho backup registrations:
 
 ```bash
 mkdir -p /home/frappe/frappe-bench/app-backups
 find /home/frappe/frappe-bench/apps -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -name 'zoho_invoice_sync.backup*' -exec mv -t /home/frappe/frappe-bench/app-backups -- {} +
+python3 - <<'PY'
+from pathlib import Path
+
+apps_file = Path('/home/frappe/frappe-bench/sites/apps.txt')
+lines = apps_file.read_text().splitlines()
+kept = [line for line in lines if not line.strip().startswith('zoho_invoice_sync.backup')]
+removed = len(lines) - len(kept)
+apps_file.write_text('\n'.join(kept).rstrip() + '\n')
+print(f'Removed {removed} stale Zoho backup app entr(y/ies).')
+PY
 ```
 
 If migration or the app update fails, restore the backed-up app folder and site backup, then restart the bench processes.
