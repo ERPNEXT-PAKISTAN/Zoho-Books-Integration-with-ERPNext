@@ -1,24 +1,38 @@
-# ERPNext 17 Docker development stack
+# Zoho Books to ERPNext Integration
 
-<p align="center">
-  <img src="vendor/zoho_invoice_sync/zoho_invoice_sync/public/images/zoho-books-v4.svg" alt="Zoho Books" width="100" />
-  &nbsp;&nbsp; <strong>→</strong> &nbsp;&nbsp;
-  <img src="docs/images/erpnext-logo.svg" alt="ERPNext" width="100" />
-  <br />
-  <strong>Zoho Books invoice import into ERPNext</strong>
-</p>
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="220"><img src="vendor/zoho_invoice_sync/zoho_invoice_sync/public/images/zoho-books-v4.svg" alt="Zoho Books logo" width="140" /></td>
+      <td align="center" width="220"><strong>OAuth 2.0</strong><br />Select dates<br />Preview and map<br />Import as draft</td>
+      <td align="center" width="220"><img src="docs/images/erpnext-logo.svg" alt="ERPNext logo" width="140" /></td>
+    </tr>
+    <tr>
+      <td align="center"><strong>ZOHO BOOKS</strong></td>
+      <td align="center">Invoice import flow</td>
+      <td align="center"><strong>ERPNEXT</strong></td>
+    </tr>
+  </table>
+  <strong>Review Zoho invoices, match records, then create ERPNext draft Sales Invoices.</strong>
+</div>
 
-This is a separate Docker Compose project at `/home/frappe/erpnext-v17-docker`. It uses the official `frappe/frappe_docker` production stack, MariaDB 11.4, Redis 8.8, and custom image `erpnext-v17`. The site is `v17.localhost`, published only on `127.0.0.1:8017`.
+This repository contains the `zoho_invoice_sync` Frappe app and an optional Docker Compose deployment example. The app is designed for ERPNext/Frappe v16 and v17+; it is not limited to Docker. The Docker example in this repository currently runs ERPNext 17 on the `develop` branches.
+
+Import Zoho Books invoices by date range, preview and match customers/items, detect existing invoices, and create draft Sales Invoices for review in ERPNext. The included Docker deployment is one way to run the app, not a requirement.
+
+**Quick links:** [Create Zoho API credentials](#create-zoho-api-credentials) · [See the import flow](#how-invoice-import-works) · [Run the Docker example](#docker-example-start-and-manage)
+
+The included deployment lives at `/home/frappe/erpnext-v17-docker`. It uses the official `frappe/frappe_docker` production stack, MariaDB 11.4, Redis 8.8, and the custom `erpnext-v17` image. The site is `v17.localhost`, published only on `127.0.0.1:8017`.
 
 The custom image contains ERPNext, HRMS, Payments, Webshop, Builder, Shop, Offsite Backups, Raven, and the local `zoho_invoice_sync` app. Raven is vendored at `fa25277d3010226ac48cb2cfd41723212592591d` with its prebuilt v16.63 assets; its AI integration is unavailable on Frappe 17 because Raven pulls OpenAI Agents versions that require either OpenAI 3 (incompatible with Frappe's LiteLLM pin) or an older `websockets` than Frappe 17 supports. Core Raven messaging remains available; no Raven Bot or AI Thread records exist in the supplied backup. Print Designer is excluded: it requires `python-barcode~=0.15.1`, conflicting with Frappe 17's `python-barcode~=0.16.1` pin, and its upstream repository is archived. Frappe's built-in Print Format Editor is available as an alternative.
 
 Offsite Backups is vendored from the `develop` branch at commit `aeea38137deb6a38e4cf07962d3bda99e80f8fe2`. Its dependency ranges are adjusted in the image copy to respect Frappe 17's newer boto3 and Google API client requirements; the app Python code is unchanged.
 
-## Version status
+## Docker example version status
 
 ERPNext 17 is not a stable release at this time. The image is built from the `develop` branches of Frappe, ERPNext, and HRMS and may change or break as upstream development continues. Do not use this stack for production data. Source branch commits can move; the built image is retained locally until deliberately updated.
 
-## Start and manage
+## Docker example: start and manage
 
 From any directory, run:
 
@@ -73,7 +87,7 @@ Shop is preview software and requires bench-wide `server_script_enabled` in this
 
 For VS Code or Codex, use Docker's Dev Containers/attach-to-running-container workflow for `erpnext-v17-backend-1`; the installation does not mount the native v16 bench or host application directories.
 
-## Update
+## Docker example: update
 
 `./scripts/update.sh` first backs up, then builds a new candidate image from current development branches, checks that Frappe, ERPNext, and HRMS all report version 17, updates the image tag, and runs migration. Development branch updates can require manual intervention; inspect the backup before running.
 
@@ -83,6 +97,40 @@ The original upstream instructions are retained in `README.upstream.md`. The Com
 ## Zoho Books invoice import
 
 Open the **Zoho Books** module from the Desk launcher/sidebar. Enter OAuth Client ID, Client Secret, Refresh Token, organization ID, and data center in **Zoho Books Settings**. Frappe stores these values in encrypted Password fields. Set the ERPNext company, customer/item defaults, income/cost-center and VAT mappings, date/status scope, and missing-record behavior in **Zoho Invoice Import Settings**. Test the connection, choose the invoice date range, and preview before importing.
+
+### Create Zoho API credentials
+
+1. Sign in to the [Zoho API Console](https://api-console.zoho.com/) with the Zoho account that has access to your Zoho Books organization. Create a **Self Client** for a private integration used with your own Zoho organization. If you are building a public integration for multiple Zoho customers, use Zoho's server-based OAuth flow instead.
+2. In the client's **Client Secret** tab, copy the **Client ID** and **Client Secret**. Keep the secret private.
+3. Open **Generate Code** and enter these read-only scopes:
+
+   ```text
+   ZohoBooks.invoices.READ,ZohoBooks.contacts.READ,ZohoBooks.settings.READ
+   ```
+
+   These allow the importer to read invoices, customer/contact details, organization information, and item/settings data. The code is one-time; its default expiry is three minutes, and you can select a different duration in the console. Enter a description and exchange the code promptly after generating it.
+
+4. Exchange the generated code for a refresh token. For a Saudi Arabia Zoho account, run this in a private terminal. Enter each value when prompted; the client secret and one-time code are not added to shell history:
+
+   ```bash
+   read -r -p "Client ID: " ZOHO_CLIENT_ID
+   read -r -s -p "Client Secret: " ZOHO_CLIENT_SECRET; echo
+   read -r -s -p "Generated code: " ZOHO_CODE; echo
+   curl --fail-with-body --silent --show-error --request POST \
+     'https://accounts.zoho.sa/oauth/v2/token' \
+     --data-urlencode 'grant_type=authorization_code' \
+     --data-urlencode "client_id=$ZOHO_CLIENT_ID" \
+     --data-urlencode "client_secret=$ZOHO_CLIENT_SECRET" \
+     --data-urlencode "code=$ZOHO_CODE"
+   unset ZOHO_CLIENT_ID ZOHO_CLIENT_SECRET ZOHO_CODE
+   ```
+
+   For another Zoho data center, use its matching Accounts URL and select the same data center in **Zoho Books Settings**. Zoho's [OAuth guide](https://www.zoho.com/books/api/v3/oauth/) describes Self Client token generation and data-center-specific endpoints.
+
+5. From the JSON response, copy the **`refresh_token`** into **Zoho Books Settings → Refresh Token**. Do not paste the short-lived generated code or the one-hour `access_token` there. The app uses the refresh token to request access tokens automatically. Store the Client ID, Client Secret, and Refresh Token in the encrypted settings fields; never commit or share them.
+6. Enter your Zoho Books **Organization ID**, choose the account's data center, save the settings, and run **Test Connection**. Then set the import defaults, choose a date range, preview the invoices, and import.
+
+Zoho access tokens last about one hour; the refresh token is used to obtain replacements and remains valid until revoked. See [Zoho's OAuth token lifetime and refresh-token guidance](https://www.zoho.com/books/api/v3/oauth/).
 
 ### How invoice import works
 
