@@ -39,12 +39,11 @@ The import is started by a user for a selected date range. It does not run as a 
 
 Run these commands as the Ubuntu user that owns the Bench. They use the Bench path `/home/frappe/frappe-bench` and site name `site1.local`.
 
-The app is linked into `apps/` from the GitHub checkout instead of copied. This lets Bench read the app's Git branch and commit for version reporting, and updates from GitHub update the installed app directly.
+The `zoho-app` branch is the standalone Frappe app checkout. Cloning this branch into `apps/zoho_invoice_sync` gives Bench the app's own Git metadata, including its commit hash.
 
 ```bash
 set -e
-git clone --depth 1 https://github.com/ERPNEXT-PAKISTAN/Zoho-Books-Integration-with-ERPNext.git /home/frappe/Zoho-Books-Integration-with-ERPNext
-ln -s /home/frappe/Zoho-Books-Integration-with-ERPNext/vendor/zoho_invoice_sync /home/frappe/frappe-bench/apps/zoho_invoice_sync
+git clone --depth 1 --branch zoho-app https://github.com/ERPNEXT-PAKISTAN/Zoho-Books-Integration-with-ERPNext.git /home/frappe/frappe-bench/apps/zoho_invoice_sync
 
 cd /home/frappe/frappe-bench
 ./env/bin/pip install -e apps/zoho_invoice_sync
@@ -70,15 +69,18 @@ If the app is already installed on the site, skip `install-app`. Repeat the site
 
 ### Update an existing installation
 
-Back up the ERPNext site first. If the app was installed by copying its files, the commands below back up that folder and replace it with a link to the GitHub checkout. After that, future updates use `git pull` and Bench can report the branch and commit.
+Back up the ERPNext site first. If the app is already a Git checkout on `zoho-app`, the commands pull the latest app commit. If it was copied or linked from the main integration branch, the commands save it as a backup and replace it with the standalone app checkout.
 
 ```bash
 set -e
-git -C /home/frappe/Zoho-Books-Integration-with-ERPNext pull --ff-only origin main
-if [ -e /home/frappe/frappe-bench/apps/zoho_invoice_sync ] && [ ! -L /home/frappe/frappe-bench/apps/zoho_invoice_sync ]; then
-    mv /home/frappe/frappe-bench/apps/zoho_invoice_sync "/home/frappe/frappe-bench/apps/zoho_invoice_sync.backup.$(date +%Y%m%d-%H%M%S)"
+if git -C /home/frappe/frappe-bench/apps/zoho_invoice_sync rev-parse --abbrev-ref HEAD 2>/dev/null | grep -qx zoho-app; then
+    git -C /home/frappe/frappe-bench/apps/zoho_invoice_sync pull --ff-only origin zoho-app
+else
+    if [ -e /home/frappe/frappe-bench/apps/zoho_invoice_sync ] || [ -L /home/frappe/frappe-bench/apps/zoho_invoice_sync ]; then
+        mv /home/frappe/frappe-bench/apps/zoho_invoice_sync "/home/frappe/frappe-bench/apps/zoho_invoice_sync.backup.$(date +%Y%m%d-%H%M%S)"
+    fi
+    git clone --depth 1 --branch zoho-app https://github.com/ERPNEXT-PAKISTAN/Zoho-Books-Integration-with-ERPNext.git /home/frappe/frappe-bench/apps/zoho_invoice_sync
 fi
-ln -sfn /home/frappe/Zoho-Books-Integration-with-ERPNext/vendor/zoho_invoice_sync /home/frappe/frappe-bench/apps/zoho_invoice_sync
 
 cd /home/frappe/frappe-bench
 ./env/bin/pip install -e apps/zoho_invoice_sync
@@ -90,6 +92,8 @@ bench version
 ```
 
 If migration or the app update fails, restore the backed-up app folder and site backup, then restart the bench processes.
+
+The main branch contains the integration project; `zoho-app` is generated from `vendor/zoho_invoice_sync` for standalone Bench installs. After changing the app files on `main`, publish the updated app branch with `git subtree push --prefix=vendor/zoho_invoice_sync origin zoho-app`.
 
 ## Create Zoho API credentials
 
