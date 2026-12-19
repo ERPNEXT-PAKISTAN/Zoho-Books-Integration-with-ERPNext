@@ -96,7 +96,7 @@ If an earlier update left backup folders inside `apps/`, move them out before ru
 
 ```bash
 mkdir -p /home/frappe/frappe-bench/app-backups
-find /home/frappe/frappe-bench/apps -mindepth 1 -maxdepth 1 -type d -name 'zoho_invoice_sync.backup.*' -exec mv -t /home/frappe/frappe-bench/app-backups -- {} +
+find /home/frappe/frappe-bench/apps -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -name 'zoho_invoice_sync.backup*' -exec mv -t /home/frappe/frappe-bench/app-backups -- {} +
 ```
 
 If migration or the app update fails, restore the backed-up app folder and site backup, then restart the bench processes.
