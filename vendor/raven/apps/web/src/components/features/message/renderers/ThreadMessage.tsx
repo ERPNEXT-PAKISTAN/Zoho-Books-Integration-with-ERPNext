@@ -1,0 +1,135 @@
+import { useContext, useEffect, useRef } from "react"
+import { FrappeConfig, FrappeContext } from "frappe-react-sdk"
+import { GroupedAvatars } from "@components/ui/grouped-avatars"
+import type { UserData } from "@db"
+import { useSetAtom } from "jotai"
+import { channelDrawerAtom, pollDrawerAtom } from "@utils/channelAtoms"
+import { useChannelById } from "@stores/channels/useChannelList"
+import { useChannelMembers } from "@hooks/useChannelMembers"
+import { loadThreadDetails, useThreadReplyCount } from "@stores/threads/useThreadMeta"
+import { subscribeConnectionEpoch } from "@stores/connectionFreshness"
+import { useInView } from "@hooks/useHasBeenInView"
+import { NavLink, useLocation } from "react-router-dom"
+import { cn } from "@lib/utils"
+import { threadLinkFor } from "@utils/routes"
+import _ from "@lib/translate"
+
+/** Curved line joining a thread parent to its reply pill: full height from the
+ *  avatar column for others, a short bottom elbow beside an own message's pill. */
+export const ThreadConnector = ({ side }: { side: "left" | "right" }) =>
+    side === "left" ? (
+        <div className="absolute start-7 top-[48px] z-0 h-[calc(100%-66px)] w-6 rounded-es-2xl border-b-2 border-s-2 border-outline-gray-2" />
+    ) : (
+        <div className="absolute end-7 bottom-[18px] z-0 h-4 w-6 rounded-ee-2xl border-b-2 border-e-2 border-outline-gray-2" />
+    )
+
+/** Where the thread pill sits. "start": indented past the avatar gutter, for
+ *  left-aligned messages. "end": under an own message in Left-Right mode —
+ *  right-aligned, with its content mirrored to match. */
+export type ThreadPillAlign = "start" | "end"
+
+const pillAlignClass = (align: ThreadPillAlign) => (align === "end" ? "mt-2 me-11 flex-row-reverse" : "mt-2 ms-11")
+
+interface ThreadButtonProps {
+    participants: UserData[]
+    messageCount: number
+    threadID?: string
+    /** The thread's PARENT channel (the message's channel_id). Lets the pill build the
+     *  real channel thread route even when the chat is rendered in a pane
+     *  (notifications/search/saved), where the URL carries no channel. */
+    channelID: string
+    align?: ThreadPillAlign
+}
+
+export const ThreadButton = ({ participants, messageCount, threadID, channelID, align = "start" }: ThreadButtonProps) => {
+    const location = useLocation()
+    const drawerChannelID = channelID
+    const setDrawerType = useSetAtom(channelDrawerAtom(drawerChannelID))
+    const setPollDrawer = useSetAtom(pollDrawerAtom(drawerChannelID))
+    const parentChannel = useChannelById(channelID ?? "")
+
+    // Opening a thread takes over the rail — clear the poll + context drawers so the thread
+    // shows. Needed on a RE-click too (when a poll already overlays this thread): the route
+    // doesn't change, so only the click carries the intent to return to the thread.
+    const openThread = () => {
+        setDrawerType("")
+        setPollDrawer(null)
+    }
+
+    const content = (
+        <>
+            <GroupedAvatars users={participants} max={4} size="xs" />
+            <span className="text-sm">{messageCount === 1 ? _("1 reply") : _("{0} replies", [String(messageCount)])}</span>
+        </>
+    )
+    const className = cn("flex w-fit items-center gap-2 text-ink-gray-6 transition-colors duration-200 hover:text-ink-gray-8", pillAlignClass(align))
+
+    // No threadID → render non-interactive (shouldn't happen for a real pill).
+    if (!threadID) return <div className={className}>{content}</div>
+
+    // Resolved from the channel store, so the pill works from panes too (see threadLinkFor).
+    const { to, replace } = threadLinkFor(threadID, parentChannel, location.pathname)
+
+    return (
+        <NavLink to={to} replace={replace} onClick={openThread} className={({ isActive }) => cn(className, isActive && "text-ink-gray-9")}>
+            {content}
+        </NavLink>
+    )
+}
+
+/** Placeholder pill (reserves the row's height) shown until the thread details load. */
+const ThreadPillSkeleton = ({ align = "start" }: { align?: ThreadPillAlign }) => (
+    <div className={cn("flex w-fit items-center gap-2 text-ink-gray-5", pillAlignClass(align))}>
+        <div className="flex -space-x-2 text-xs">
+            <span className="size-6 rounded-full border-2 border-surface-base bg-surface-gray-3" />
+            <span className="size-6 rounded-full border-2 border-surface-base bg-surface-gray-3" />
+        </div>
+        <span className="text-sm">{_("View thread")}</span>
+    </div>
+)
+
+const LoadedThreadPill = ({ threadID, channelID, isInView, align }: { threadID: string; channelID: string; isInView: boolean; align?: ThreadPillAlign }) => {
+    const { call } = useContext(FrappeContext) as FrappeConfig
+
+    // Fetch each time the pill comes on screen. The first time seeds the count +
+    // members; after that it's a no-op — unless the connection broke while the pill
+    // was off screen, in which case the count is suspect and gets refetched.
+    // (loadThreadDetails decides; a stable connection never refetches.)
+    useEffect(() => {
+        if (isInView) loadThreadDetails(call, threadID)
+    }, [isInView, call, threadID])
+
+    // And if the connection breaks while the pill is ALREADY on screen (phone locked
+    // on the channel), no visibility change fires — so re-check on the break itself.
+    // Only pills currently in view do this, so a break never refetches every pill.
+    const isInViewRef = useRef(isInView)
+    isInViewRef.current = isInView
+    useEffect(
+        () =>
+            subscribeConnectionEpoch(() => {
+                if (isInViewRef.current) loadThreadDetails(call, threadID)
+            }),
+        [call, threadID],
+    )
+
+    const { members } = useChannelMembers(threadID, { autoFetch: false })
+    const replyCount = useThreadReplyCount(threadID)
+
+    // Undefined until the seed lands → keep the skeleton (members arrive in the same seed).
+    if (replyCount === undefined) return <ThreadPillSkeleton align={align} />
+
+    return <ThreadButton participants={members} messageCount={replyCount} threadID={threadID} channelID={channelID} align={align} />
+}
+
+/**
+ * The "N replies" affordance under any thread-parent message (single or batch member).
+ * Fetches the thread's members + reply count only once the message scrolls into view —
+ * a channel full of threads doesn't fire a request per thread on load. Visibility stays
+ * watched after that, so a count made suspect by a connection break refetches only when
+ * the pill is actually on screen.
+ * `channelID` = the message's channel (the thread's parent) — see ThreadButtonProps.
+ */
+export const MessageThreadPill = ({ threadID, channelID, align }: { threadID: string; channelID: string; align?: ThreadPillAlign }) => {
+    const { ref, isInView, hasBeenInView } = useInView()
+    return <div ref={ref} className={align === "end" ? "self-end" : undefined}>{hasBeenInView ? <LoadedThreadPill threadID={threadID} channelID={channelID} isInView={isInView} align={align} /> : <ThreadPillSkeleton align={align} />}</div>
+}

@@ -1,0 +1,134 @@
+{
+ "doctype": "DocType",
+ "name": "Zoho Invoice Import",
+ "module": "Zoho Books",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 1,
+ "field_order": [
+  "zoho_invoice_id",
+  "invoice_number",
+  "customer_name",
+  "invoice_date",
+  "zoho_status",
+  "currency",
+  "subtotal",
+  "tax_total",
+  "grand_total",
+  "import_status",
+  "sales_invoice",
+  "imported_on",
+  "message"
+ ],
+ "fields": [
+  {
+   "fieldname": "zoho_invoice_id",
+   "fieldtype": "Data",
+   "label": "Zoho Invoice ID",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "invoice_number",
+   "fieldtype": "Data",
+   "label": "Zoho Invoice Number",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "invoice_date",
+   "fieldtype": "Date",
+   "label": "Invoice Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "zoho_status",
+   "fieldtype": "Data",
+   "label": "Zoho Status"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Data",
+   "label": "Currency"
+  },
+  {
+   "fieldname": "subtotal",
+   "fieldtype": "Currency",
+   "label": "Subtotal"
+  },
+  {
+   "fieldname": "tax_total",
+   "fieldtype": "Currency",
+   "label": "VAT"
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "label": "Total",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "import_status",
+   "fieldtype": "Select",
+   "label": "Import Status",
+   "options": "Imported\nFailed\nSkipped",
+   "default": "Imported",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "options": "Sales Invoice",
+   "label": "ERPNext Sales Invoice",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Result / Error"
+  },
+  {
+   "fieldname": "imported_on",
+   "fieldtype": "Datetime",
+   "label": "Imported On",
+   "in_list_view": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "autoname": "field:zoho_invoice_id",
+ "title_field": "invoice_number"
+}

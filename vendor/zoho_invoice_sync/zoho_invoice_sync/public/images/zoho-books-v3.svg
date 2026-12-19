@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect x="3" y="3" width="122" height="122" rx="26" fill="#FFFFFF"/>
+  <path d="M25 17h48c22 0 32 26 14 39L31 79c-18 7-18 31 0 32h45c22 0 32-27 13-40" stroke="#347FBD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="49" cy="41" r="8" fill="#FFFFFF" stroke="#347FBD" stroke-width="5"/>
+  <circle cx="78" cy="91" r="8" fill="#FFFFFF" stroke="#347FBD" stroke-width="5"/>
+
+  <g stroke-linejoin="round" font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle">
+    <g transform="rotate(-5 34 64)">
+      <path d="M21 52h22v20H21z" fill="#E82936"/>
+      <path d="m21 52 3-3h22l-3 3z" fill="#FF5A5F"/>
+      <path d="m43 52 3-3v20l-3 3z" fill="#B9162C"/>
+      <text x="32" y="68" fill="#FFFFFF" font-size="14">Z</text>
+    </g>
+    <g transform="rotate(3 55 64)">
+      <path d="M43 52h22v20H43z" fill="#159A52"/>
+      <path d="m43 52 3-3h22l-3 3z" fill="#65C47A"/>
+      <path d="m65 52 3-3v20l-3 3z" fill="#08783D"/>
+      <text x="54" y="68" fill="#FFFFFF" font-size="14">O</text>
+    </g>
+    <g transform="rotate(-3 76 64)">
+      <path d="M65 52h22v20H65z" fill="#1688C9"/>
+      <path d="m65 52 3-3h22l-3 3z" fill="#5BB6E5"/>
+      <path d="m87 52 3-3v20l-3 3z" fill="#086AA8"/>
+      <text x="76" y="68" fill="#FFFFFF" font-size="14">H</text>
+    </g>
+    <g transform="rotate(5 97 64)">
+      <path d="M87 52h20v20H87z" fill="#F6B800"/>
+      <path d="m87 52 3-3h20l-3 3z" fill="#FFE15A"/>
+      <path d="m107 52 3-3v20l-3 3z" fill="#DC8E00"/>
+      <text x="97" y="68" fill="#FFFFFF" font-size="14">O</text>
+    </g>
+  </g>
+</svg>

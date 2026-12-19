@@ -1,0 +1,110 @@
+name: Core / Build Stable
+
+permissions:
+  actions: read
+  contents: read
+  packages: write
+  security-events: write
+
+on:
+  workflow_call:
+    inputs:
+      accept_image_growth:
+        type: boolean
+        default: false
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - images/production/**
+      - resources/core/**
+      - .dockerignore
+      - requirements-test.txt
+      - overrides/**
+      - tests/**
+      - compose.yaml
+      - docker-bake.hcl
+      - example.env
+      - .github/workflows/core-build-stable.yml
+      - .github/workflows/core-build-stable-v16.yml
+      - .github/workflows/core-build-test-images.yml
+      - .github/workflows/core-publish-images.yml
+      - .github/helm-release/**
+      - .github/scripts/image_sizes.py
+      - .github/scripts/test_image_sizes.py
+      - .github/scripts/get_latest_tags.py
+      - .github/image-size-policy.json
+
+  push:
+    branches:
+      - main
+    paths:
+      - images/production/**
+      - resources/core/**
+      - .dockerignore
+      - requirements-test.txt
+      - overrides/**
+      - tests/**
+      - compose.yaml
+      - docker-bake.hcl
+      - example.env
+      - .github/workflows/core-build-stable.yml
+      - .github/workflows/core-build-stable-v16.yml
+      - .github/workflows/core-build-test-images.yml
+      - .github/workflows/core-publish-images.yml
+      - .github/helm-release/**
+      - .github/scripts/image_sizes.py
+      - .github/scripts/test_image_sizes.py
+      - .github/scripts/get_latest_tags.py
+      - .github/image-size-policy.json
+
+  # Also support callers that use repository_dispatch.
+  repository_dispatch:
+
+  schedule:
+    - cron: "47 3 * * 0"
+
+  workflow_dispatch:
+    inputs:
+      accept_image_growth:
+        description: Allow images to exceed size limits for this run on main
+        type: boolean
+        default: false
+
+jobs:
+  dispatch_v15:
+    name: Dispatch stable v15 on version-15
+    if: >-
+      ${{ github.repository == 'frappe/frappe_docker' &&
+        github.ref == 'refs/heads/main' &&
+        (github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch' ||
+         github.event_name == 'schedule') }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch v15 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACCEPT_IMAGE_GROWTH: ${{ inputs.accept_image_growth == true }}
+        run: |
+          gh workflow run core-build-stable.yml --repo "$GITHUB_REPOSITORY" \
+            --ref version-15 -f "accept_image_growth=$ACCEPT_IMAGE_GROWTH"
+
+  v16:
+    uses: ./.github/workflows/core-build-stable-v16.yml
+    concurrency:
+      group: stable-main-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+      packages: write
+      security-events: write
+    with:
+      accept_image_growth: ${{ inputs.accept_image_growth == true }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      HELM_DEPLOY_KEY: ${{ secrets.HELM_DEPLOY_KEY }}

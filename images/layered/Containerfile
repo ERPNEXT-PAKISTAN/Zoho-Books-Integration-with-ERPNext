@@ -1,0 +1,79 @@
+# syntax=docker/dockerfile:1
+
+ARG FRAPPE_BRANCH=version-16
+ARG FRAPPE_IMAGE_PREFIX=frappe
+
+FROM ${FRAPPE_IMAGE_PREFIX}/build:${FRAPPE_BRANCH} AS builder
+
+ARG FRAPPE_BRANCH=version-16
+ARG FRAPPE_PATH=https://github.com/frappe/frappe
+ARG CACHE_BUST=""
+
+USER frappe
+
+COPY --chown=frappe:0 app-constraints.txt /opt/frappe/app-constraints.txt
+COPY --chown=frappe:0 vendor/offsite_backups /opt/frappe/offsite_backups
+COPY --chown=frappe:0 vendor/raven /opt/frappe/raven
+COPY --chown=frappe:0 vendor/zoho_invoice_sync /opt/frappe/zoho_invoice_sync
+COPY vendor/raven-assets.json /opt/frappe/raven-assets.json
+
+# Apply group permissions after app installation and cleanup, before the runtime COPY.
+RUN --mount=type=secret,id=apps_json,target=/opt/frappe/apps.json,uid=1000,gid=0 \
+  : "${CACHE_BUST}" && \
+  yarn config set registry https://registry.npmjs.org/ && \
+  yarn config set network-concurrency 4 && \
+  yarn config set network-timeout 300000 && \
+  export UV_CONSTRAINT=/opt/frappe/app-constraints.txt && \
+  export APP_INSTALL_ARGS="" && \
+  if [ -f /opt/frappe/apps.json ] && [ -s /opt/frappe/apps.json ]; then \
+    export APP_INSTALL_ARGS="--apps_path=/opt/frappe/apps.json"; \
+  fi && \
+  bench init ${APP_INSTALL_ARGS}\
+    --frappe-branch=${FRAPPE_BRANCH} \
+    --frappe-path=${FRAPPE_PATH} \
+    --no-procfile \
+    --no-backups \
+    --skip-redis-config-generation \
+    --verbose \
+    /home/frappe/frappe-bench && \
+  cd /home/frappe/frappe-bench && \
+  cp -a /opt/frappe/offsite_backups apps/offsite_backups && \
+  cp -a /opt/frappe/raven apps/raven && \
+  cp -a /opt/frappe/zoho_invoice_sync apps/zoho_invoice_sync && \
+  uv pip install --python env/bin/python -e apps/offsite_backups -e apps/raven -e apps/zoho_invoice_sync && \
+  env/bin/python -c 'import json; from pathlib import Path; p=Path("assets/assets.json"); d=json.loads(p.read_text()); d.update(json.loads(Path("/opt/frappe/raven-assets.json").read_text())); p.write_text(json.dumps(d, indent=2) + chr(10))' && \
+  printf '\noffsite_backups\nraven\nzoho_invoice_sync\n' >> sites/apps.txt && \
+  echo "{}" > sites/common_site_config.json && \
+  find apps -mindepth 1 -path "*/.git" | xargs rm -fr && \
+  chmod -R g=u /home/frappe/frappe-bench
+
+FROM ${FRAPPE_IMAGE_PREFIX}/base:${FRAPPE_BRANCH} AS backend
+
+USER frappe
+
+COPY --from=builder --chown=frappe:0 /home/frappe/frappe-bench /home/frappe/frappe-bench
+
+WORKDIR /home/frappe/frappe-bench
+
+# Keep the COPY destination group-writable and move assets to image-layer storage
+RUN chmod g=u /home/frappe/frappe-bench && \
+  cp -r /home/frappe/frappe-bench/sites/assets /home/frappe/frappe-bench/assets && \
+  rm -rf /home/frappe/frappe-bench/sites/assets
+
+VOLUME [ \
+  "/home/frappe/frappe-bench/sites", \
+  "/home/frappe/frappe-bench/logs" \
+]
+
+USER root
+# This entrypoint script link build assets of the image to the mounted sites volume at container initialization
+COPY resources/core/main-entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 755 /usr/local/bin/entrypoint.sh
+
+COPY resources/core/start.sh /usr/local/bin/start.sh
+RUN chmod 755 /usr/local/bin/start.sh
+
+USER frappe
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
+CMD ["start.sh"]

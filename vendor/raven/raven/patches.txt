@@ -1,0 +1,31 @@
+[pre_model_sync]
+raven.patches.v3_0.clean_duplicate_workspace_members
+
+[post_model_sync]
+raven.patches.v1_2.create_raven_users
+raven.patches.v1_3.create_raven_message_indexes #23
+raven.patches.v1_3.update_all_messages_to_include_message_content #2
+raven.patches.v1_3.update_all_messages_to_include_replied_message_content #2
+raven.patches.v1_6.create_raven_channel_member_index
+raven.patches.v1_6.migrate_older_raven_users #2
+raven.patches.v2_0.migrate_existing_dm_threads
+raven.patches.v2_0.create_default_workspace
+raven.patches.v2_0.create_default_company_workspace_mapping
+raven.patches.v2_4.add_unique_constraint_on_reactions #2
+raven.patches.v2_5.migrate_ai_bots_to_openai_provider
+raven.patches.v2_6.clean_duplicate_channel_members
+raven.patches.v2_6.add_unique_constraint_in_raven_channel_member
+raven.patches.v2_6.add_unique_constraint_on_dm_channels
+raven.patches.v2_6.fix_duplicate_dm_channels
+raven.patches.v2_7.clean_duplicate_poll_votes
+raven.patches.v2_7.migrate_poll_votes_to_poll_vote_selection
+raven.patches.v2_7.add_unique_constraint_on_poll_votes
+# raven.patches.v3_0.migrate_links_to_table_in_messages
+raven.patches.v3_0.backfill_link_normalization #3
+raven.patches.v3_0.set_link_preview_status
+raven.patches.v3_0.add_native_oauth_redirect #2026-10-17 create the client where none exists
+raven.patches.v3_0.mark_existing_users_onboarded
+raven.patches.v3_0.mark_existing_sites_set_up
+raven.patches.v3_0.create_role_profiles
+raven.patches.v3_0.add_unique_constraint_on_workspace_members
+raven.patches.v3_0.remove_deleted_messages_from_search

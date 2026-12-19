@@ -1,0 +1,71 @@
+<div class="timeline-message-box" style="padding: 2px; overflow: hidden;">
+    {% var escape = frappe.utils.escape_html %}
+    <div class="message-header"
+        style="align-items: flex-start; margin-bottom: 10px; display: flex; flex-direction: column;">
+        <div class="actions" style="flex-shrink: 0; display: flex; align-items: center; padding-bottom: 4px; padding-left: 2px;">
+
+            {% if (is_direct_message) { %}
+            <span style="font-weight: 500; font-size: 12px;">Direct Message with &nbsp;</span>
+            {% } %}
+
+            <a class="action-btn" href="/raven/channel/{{ encodeURIComponent(channel_id) }}" title="Open {{ escape(channel_name) }}" target="_blank"
+                style="text-decoration: underline; font-weight: 500; font-size: 12px; margin: 0;">
+                {% if (is_direct_message) { %}
+                <!-- split the channel_name check the  userID with owner theone which is not same display it's full_name -->
+                {%var users = channel_name.split('_') %}
+                {% var user_one = users[0].trim()%}
+                {% var user_two = users[1].trim()%}
+                {% if (user_one === owner) { %}
+                {{ escape(peer_user) }}
+                {% } else { %}
+                {{ escape(peer_user) }}
+                {% }%}
+                {%} else { %}
+                {% if(type == "Open"){ %}
+                {{ frappe.raven.icon("globe", "users", "xs") }}
+                {% } else if(type == "Private"){ %}
+                {{ frappe.raven.icon("lock", "lock", "xs") }}
+                {% } else if(type == "Public"){ %}
+                {{ frappe.raven.icon("hash", "", "xs") }}
+                {% } %}
+                {{ escape(channel_name) }}
+                {%} %}
+            </a>
+            <span class="text-muted" style="font-size: 12px; margin-left: 2px;">
+                &nbsp;- {{ comment_when(creation) }}
+            </span>
+
+        </div>
+        <div class="user-info" style="display: flex; align-items: flex-start;">
+            <div class="user-avatar" style="flex-shrink: 0;">
+            {{ frappe.avatar(owner, "avatar-medium") }}
+            </div>
+            <div class="user-details"
+                style="display: flex; flex-direction: column; align-items: flex-start; margin-left: 8px; width: 90%;">
+                <span style="font-weight: bold;">
+                    {{ escape(full_name || frappe.user.full_name(owner)) }}
+                </span>
+                <span
+                    style="font-weight: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                    {{text}}
+                </span>
+            </div>
+        </div>
+        </div>
+        {% if (file && file.length) { %}
+        <!-- Only link real files and web links. A javascript: URL would run on click. -->
+        {% var lower_file = file.toLowerCase() %}
+        {% var is_safe_link = ["/files/", "/private/files/", "http://", "https://"].some((prefix) => lower_file.startsWith(prefix)) %}
+        {% var file_href = is_safe_link ? encodeURI(file).replace(/#/g, "%23") : "#" %}
+    <div style="margin-top: 10px">
+        <div class="ellipsis flex">
+            <a href="{{ escape(file_href) }}" class="text-muted small" target="_blank"
+                rel="noopener noreferrer">
+                {{ frappe.raven.icon("paperclip", "attachment", "xs") }}
+            {{ escape(file.split("/").slice(-1)[0]) }}
+            {{ frappe.raven.icon("file", "file", "xs") }}
+            </a>
+            </div>
+    </div>
+    {% } %}
+</div>

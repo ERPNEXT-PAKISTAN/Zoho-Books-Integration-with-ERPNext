@@ -1,0 +1,292 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2023-09-06 14:36:48.631681",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "type",
+  "user",
+  "bot",
+  "enabled",
+  "last_mention_viewed_on",
+  "column_break_dwio",
+  "full_name",
+  "first_name",
+  "user_image",
+  "html_xuuw",
+  "contact_number",
+  "channels_section",
+  "pinned_channels",
+  "pinned_workspaces",
+  "channel_groups",
+  "grouped_channels",
+  "user_status_section",
+  "availability_status",
+  "availability_expires_at",
+  "custom_status",
+  "custom_status_expires_at",
+  "chat_style_section",
+  "chat_style",
+  "filter_recent_activity",
+  "filter_joined_channels",
+  "column_break_xlzh",
+  "time_format",
+  "sort_channels_by",
+  "link_previews",
+  "hide_read_receipts",
+  "quiet_hours_nudge",
+  "onboarded"
+ ],
+ "fields": [
+  {
+   "depends_on": "eval: doc.type == 'User'",
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "mandatory_depends_on": "eval: doc.type == 'User'",
+   "options": "User",
+   "unique": 1
+  },
+  {
+   "fetch_from": "user.full_name",
+   "fetch_if_empty": 1,
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Full Name",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "user.first_name",
+   "fetch_if_empty": 1,
+   "fieldname": "first_name",
+   "fieldtype": "Data",
+   "label": "First Name"
+  },
+  {
+   "fetch_from": ".",
+   "fieldname": "user_image",
+   "fieldtype": "Attach Image",
+   "label": "User Image"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "read_only_depends_on": "eval: doc.type == \"User\";"
+  },
+  {
+   "fieldname": "html_xuuw",
+   "fieldtype": "HTML",
+   "options": "<p>To disable the user from accessing Raven, go to \"Users\" and remove the \"Raven User\" role.</p>"
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "User\nBot",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval: doc.type == 'Bot'",
+   "fieldname": "bot",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Bot",
+   "mandatory_depends_on": "eval: doc.type == 'Bot'",
+   "options": "Raven Bot",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_dwio",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pinned_channels",
+   "fieldtype": "Table",
+   "label": "Pinned Channels",
+   "options": "Raven Pinned Channels"
+  },
+  {
+   "fieldname": "pinned_workspaces",
+   "fieldtype": "Table",
+   "label": "Pinned Workspaces",
+   "options": "Raven User Pinned Workspaces"
+  },
+  {
+   "fieldname": "availability_status",
+   "fieldtype": "Select",
+   "label": "Availability Status",
+   "options": "\nAvailable\nAway\nDo not disturb\nInvisible"
+  },
+  {
+   "fieldname": "availability_expires_at",
+   "fieldtype": "Datetime",
+   "label": "Availability Expires At"
+  },
+  {
+   "fieldname": "custom_status",
+   "fieldtype": "Data",
+   "label": "Custom Status"
+  },
+  {
+   "fieldname": "custom_status_expires_at",
+   "fieldtype": "Datetime",
+   "label": "Custom Status Expires At"
+  },
+  {
+   "fieldname": "user_status_section",
+   "fieldtype": "Section Break",
+   "label": "User Status"
+  },
+  {
+   "fieldname": "chat_style_section",
+   "fieldtype": "Section Break",
+   "label": "Preferences"
+  },
+  {
+   "fieldname": "chat_style",
+   "fieldtype": "Select",
+   "label": "Chat Style",
+   "options": "Simple\nLeft-Right"
+  },
+  {
+   "fieldname": "column_break_xlzh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_mention_viewed_on",
+   "fieldtype": "Datetime",
+   "label": "Last Mention Viewed On"
+  },
+  {
+   "fieldname": "channels_section",
+   "fieldtype": "Section Break",
+   "label": "Channels"
+  },
+  {
+   "fieldname": "channel_groups",
+   "fieldtype": "Table",
+   "label": "Channel Groups",
+   "options": "Raven Channel Groups"
+  },
+  {
+   "fieldname": "grouped_channels",
+   "fieldtype": "Table",
+   "label": "Grouped Channels",
+   "options": "Raven Grouped Channels"
+  },
+  {
+   "fieldname": "contact_number",
+   "fieldtype": "Data",
+   "label": "Contact Number"
+  },
+  {
+   "default": "1",
+   "description": "Checking this will remove channels without any activity in the last 30 days from the sidebar. ",
+   "fieldname": "filter_recent_activity",
+   "fieldtype": "Check",
+   "label": "Only show channels with recent activity"
+  },
+  {
+   "default": "0",
+   "description": "Turning this on will remove any public channels where you have not joined from the sidebar.",
+   "fieldname": "filter_joined_channels",
+   "fieldtype": "Check",
+   "label": "Only show channels I have joined"
+  },
+  {
+   "default": "12-hour",
+   "fieldname": "time_format",
+   "fieldtype": "Select",
+   "label": "Time Format",
+   "options": "12-hour\n24-hour"
+  },
+  {
+   "fieldname": "sort_channels_by",
+   "fieldtype": "Select",
+   "label": "Sort channels by",
+   "options": "Alphabetical Order\nRecent Activity\nUnreads First"
+  },
+  {
+   "default": "Preview Card",
+   "fieldname": "link_previews",
+   "fieldtype": "Select",
+   "label": "Link Previews",
+   "options": "Link Hover\nPreview Card"
+  },
+  {
+   "default": "0",
+   "fieldname": "hide_read_receipts",
+   "fieldtype": "Check",
+   "label": "Hide Read Receipts"
+  },
+  {
+   "default": "Nudge",
+   "fieldname": "quiet_hours_nudge",
+   "fieldtype": "Select",
+   "label": "Quiet Hours Nudge",
+   "options": "No Nudge\nNudge\nAuto Silent"
+  },
+  {
+   "default": "0",
+   "description": "Set once the user finishes the profile step in the web app",
+   "fieldname": "onboarded",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Onboarded"
+  }
+ ],
+ "grid_page_length": 50,
+ "image_field": "user_image",
+ "links": [],
+ "modified": "2026-11-26 17:37:31.861916",
+ "modified_by": "Administrator",
+ "module": "Raven",
+ "name": "Raven User",
+ "naming_rule": "By script",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Raven User",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "full_name"
+}

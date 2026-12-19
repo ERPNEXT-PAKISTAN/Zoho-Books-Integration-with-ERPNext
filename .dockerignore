@@ -1,0 +1,10 @@
+README.md
+LICENSE
+.gitignore
+compose*.yaml
+.git
+.env
+.env.*
+backups/
+zia backup/
+vendor/raven/.github/helper/site_config.json

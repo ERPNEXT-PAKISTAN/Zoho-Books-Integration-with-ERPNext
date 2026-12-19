@@ -1,0 +1,85 @@
+{
+ "doctype": "DocType",
+ "name": "Zoho Books Settings",
+ "module": "Zoho Books",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "section_api",
+  "client_id",
+  "client_secret",
+  "refresh_token",
+  "organization_id",
+  "column_break_api",
+  "data_center",
+  "last_connection_check"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_api",
+   "fieldtype": "Section Break",
+   "label": "Zoho Books OAuth"
+  },
+  {
+   "fieldname": "client_id",
+   "fieldtype": "Data",
+   "label": "Client ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "client_secret",
+   "fieldtype": "Password",
+   "label": "Client Secret",
+   "reqd": 1
+  },
+  {
+   "fieldname": "refresh_token",
+   "fieldtype": "Password",
+   "label": "Refresh Token",
+   "reqd": 1
+  },
+  {
+   "fieldname": "organization_id",
+   "fieldtype": "Data",
+   "label": "Organization ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_api",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "data_center",
+   "fieldtype": "Select",
+   "label": "Zoho Data Center",
+   "options": "Saudi Arabia (.sa)\nUnited States (.com)\nIndia (.in)\nEurope (.eu)\nAustralia (.com.au)\nJapan (.jp)\nCanada (.ca)",
+   "default": "Saudi Arabia (.sa)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "last_connection_check",
+   "fieldtype": "Datetime",
+   "label": "Last Successful Connection",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 0
+}

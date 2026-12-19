@@ -1,0 +1,130 @@
+# Local development overlay on the official frappe_docker production stack.
+# The database and Redis stay private on the project network.
+x-json-logging: &json-logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  configurator:
+    <<: *json-logging
+    environment:
+      TZ: ${TZ:-Asia/Karachi}
+    volumes:
+      - logs:/home/frappe/frappe-bench/logs
+
+  backend:
+    <<: *json-logging
+    environment:
+      TZ: ${TZ:-Asia/Karachi}
+    volumes:
+      - ./vendor/zoho_invoice_sync:/home/frappe/frappe-bench/apps/zoho_invoice_sync:ro
+      - logs:/home/frappe/frappe-bench/logs
+
+  frontend:
+    <<: *json-logging
+    environment:
+      FRAPPE_SITE_NAME_HEADER: ${FRAPPE_SITE_NAME_HEADER:-v17.localhost}
+      TZ: ${TZ:-Asia/Karachi}
+    ports:
+      - "127.0.0.1:${HTTP_PUBLISH_PORT:-8017}:8080"
+    volumes:
+      - ./vendor/zoho_invoice_sync:/home/frappe/frappe-bench/apps/zoho_invoice_sync:ro
+      - logs:/home/frappe/frappe-bench/logs
+      - ./config/nginx/frappe.conf.template:/templates/nginx/frappe.conf.template:ro
+
+  websocket:
+    <<: *json-logging
+    environment:
+      TZ: ${TZ:-Asia/Karachi}
+    volumes:
+      - ./vendor/zoho_invoice_sync:/home/frappe/frappe-bench/apps/zoho_invoice_sync:ro
+      - logs:/home/frappe/frappe-bench/logs
+
+  queue-short:
+    <<: *json-logging
+    environment:
+      TZ: ${TZ:-Asia/Karachi}
+    volumes:
+      - ./vendor/zoho_invoice_sync:/home/frappe/frappe-bench/apps/zoho_invoice_sync:ro
+      - logs:/home/frappe/frappe-bench/logs
+
+  queue-long:
+    <<: *json-logging
+    environment:
+      TZ: ${TZ:-Asia/Karachi}
+    volumes:
+      - ./vendor/zoho_invoice_sync:/home/frappe/frappe-bench/apps/zoho_invoice_sync:ro
+      - logs:/home/frappe/frappe-bench/logs
+
+  scheduler:
+    <<: *json-logging
+    environment:
+      TZ: ${TZ:-Asia/Karachi}
+    volumes:
+      - ./vendor/zoho_invoice_sync:/home/frappe/frappe-bench/apps/zoho_invoice_sync:ro
+      - logs:/home/frappe/frappe-bench/logs
+
+  db:
+    <<: *json-logging
+    environment:
+      TZ: ${TZ:-Asia/Karachi}
+
+  redis-cache:
+    <<: *json-logging
+
+  redis-queue:
+    <<: *json-logging
+
+  create-site:
+    image: ${CUSTOM_IMAGE:-erpnext-v17}:${CUSTOM_TAG:-develop-20261207}
+    pull_policy: ${PULL_POLICY:-missing}
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+      configurator:
+        condition: service_completed_successfully
+    entrypoint:
+      - bash
+      - -c
+    command:
+      - |
+        set -Eeuo pipefail
+        wait-for-it -t 120 db:3306
+        wait-for-it -t 120 redis-cache:6379
+        wait-for-it -t 120 redis-queue:6379
+        if [ -f "sites/$$SITE_NAME/site_config.json" ]; then
+          echo "Site $$SITE_NAME already exists; keeping its database and files."
+        else
+          bench new-site \
+            --mariadb-user-host-login-scope='%' \
+            --admin-password="$$ADMIN_PASSWORD" \
+            --db-root-username=root \
+            --db-root-password="$$DB_PASSWORD" \
+            --install-app erpnext \
+            --set-default "$$SITE_NAME"
+        fi
+        if ! bench --site "$$SITE_NAME" list-apps | awk '$$1 == "hrms" { found=1 } END { exit !found }'; then
+          bench --site "$$SITE_NAME" install-app hrms
+        fi
+        bench --site "$$SITE_NAME" set-config developer_mode 1
+        bench --site "$$SITE_NAME" enable-scheduler
+        bench use "$$SITE_NAME"
+    environment:
+      SITE_NAME: ${SITE_NAME:-v17.localhost}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env}
+      TZ: ${TZ:-Asia/Karachi}
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+
+volumes:
+  logs:

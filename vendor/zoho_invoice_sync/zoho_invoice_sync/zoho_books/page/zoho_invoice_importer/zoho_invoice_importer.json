@@ -1,0 +1,17 @@
+{
+ "doctype": "Page",
+ "name": "zoho-invoice-importer",
+ "page_name": "zoho-invoice-importer",
+ "title": "Zoho Invoice Importer",
+ "module": "Zoho Books",
+ "standard": "Yes",
+ "system_page": 0,
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  }
+ ]
+}
